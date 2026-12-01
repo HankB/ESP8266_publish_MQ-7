@@ -9,6 +9,7 @@
    Copied from 
    ESP8266_RTOS_SDK/examples/wifi/getting_started/station/main/station_example_main.c
 */
+#include <stdint.h>
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -43,7 +44,18 @@ static EventGroupHandle_t s_wifi_event_group;
 #define WIFI_FAIL_BIT      BIT1
 
 static const char *TAG = "wifi";
+#define hostname_len 64
+static char my_hostname[hostname_len];
 
+const char* get_my_hostname(void)
+{
+    return my_hostname;
+}
+
+size_t get_my_hostname_len(void)
+{
+    return strlen(my_hostname);
+}
 
 static void event_handler(void* arg, esp_event_base_t event_base,
                                 int32_t event_id, void* event_data)
@@ -93,10 +105,21 @@ void init_wifi(void)
         wifi_config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
     }
 
+    // build hostname from MAC address
+    uint8_t mac[8];
+    esp_err_t ret = esp_read_mac(mac, ESP_MAC_WIFI_STA);
+        
+    if (ret == ESP_OK) {
+        snprintf(my_hostname, hostname_len, "esp8266-%02x%02x%02x",
+                mac[3], mac[4], mac[5]);
+    } else {
+        strncpy(my_hostname, "esp8266-nnnnnn", hostname_len);
+    }
+
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA) );
     ESP_ERROR_CHECK(esp_wifi_set_config(ESP_IF_WIFI_STA, &wifi_config) );
     ESP_ERROR_CHECK(esp_wifi_start() );
-    //ESP_ERROR_CHECK(tcpip_adapter_set_hostname(TCPIP_ADAPTER_IF_STA, "esp8266.1"));
+    ESP_ERROR_CHECK(tcpip_adapter_set_hostname(TCPIP_ADAPTER_IF_STA, my_hostname));
     ESP_LOGI(TAG, "wifi_init_sta finished.");
 
     /* Waiting until either the connection is established (WIFI_CONNECTED_BIT) or connection failed for the maximum
