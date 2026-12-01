@@ -16,6 +16,7 @@
 #include "my_ds18b20.h"
 #include "my_main.h"
 #include "my_mqtt.h"
+#include "my_wifi.h"
 
 #define CONFIG_EXAMPLE_DS18X20_MAX_SENSORS 8
 
@@ -29,6 +30,8 @@ static const char *TAG = "ds18x20_test";
 
 #define payload_len 100
 static char payload_buf[payload_len];
+#define topic_len   64
+static char topic_buf[topic_len];
 
 /*
 Can't see how to get floating point in printf() family so doin' it the hard way.
@@ -87,6 +90,8 @@ void ds18x20_publisher(void *pvParameter)
     // recommended instead!)
     gpio_set_pull_mode(SENSOR_GPIO, GPIO_PULLUP_ONLY);
 
+    // build topic using hostname
+    snprintf(topic_buf, topic_len, "HA/%s/lab/temperature", get_my_hostname());
     esp_err_t res;
     while (1)
     {
@@ -143,8 +148,7 @@ void ds18x20_publisher(void *pvParameter)
                 // and we can add the heap and uptime as well.
                 snprintf(payload_buf, payload_len, "{\"heap\":%d, \"t\":%ld, \"uptime\":%ld, \"temp\":%s, \"device\":\"%s\"}",
                     esp_get_free_heap_size(), now, uptime, format_temp(temp_f, temp_buffer), sensor_type(addrs[j]));
-                // TODO: build topic with host name and sensor ID
-                mqtt_publish("HA/esp8266.MQ-7/lab/DS18B20", payload_buf);
+                mqtt_publish(topic_buf, payload_buf);
             }
 
 

@@ -26,7 +26,6 @@ HA/esp8266.MQ-7/lab/DS18B20 {"heap":53676, "t":1796142889, "uptime":220, "temp":
 
 ## TODO
 
-* Fix hostname. Presently `espressif`.
 * Identify and fix the message in the startup console:
 
 ```text
@@ -42,4 +41,4 @@ I (669) wifi: Huh?
 
 * Project structure is not standard due to my ignorance of Espressif's intended file structure. Instead of creating `.../components/<component>` I created the component file in the same directory as the `.../main/user_main.c` and headers in `.../main/include/`. I would gladly accept a PR to fix this.
 * The original project employed a DS18B20 sensor just to have something to report. Since those are cheap and temperatue si somewhat useful, that portion is retained.
-* I have prepended source and header file names with `my_` or `proj_` to avoid any confusion with Espressif's driver files.
+* I have prepended source and header file names with `my_` to avoid any confusion with Espressif's driver files.
