@@ -144,7 +144,7 @@ void ds18x20_publisher(void *pvParameter)
                 snprintf(payload_buf, payload_len, "{\"heap\":%d, \"t\":%ld, \"uptime\":%ld, \"temp\":%s, \"device\":\"%s\"}",
                     esp_get_free_heap_size(), now, uptime, format_temp(temp_f, temp_buffer), sensor_type(addrs[j]));
                 // TODO: build topic with host name and sensor ID
-                mqtt_publish("HA/esp8266.1/master_br/DS18B20", payload_buf);
+                mqtt_publish("HA/esp8266.MQ-7/lab/DS18B20", payload_buf);
             }
 
 
