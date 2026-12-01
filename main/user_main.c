@@ -19,6 +19,7 @@
 #include "my_mqtt.h"
 #include "my_sntp.h"
 #include "my_ds18b20.h"
+#include "mq7.h"
 #include "my_main.h"
 
 static const char *TAG = "user_main";
@@ -36,6 +37,7 @@ void app_main()
     init_sntp();
     init_gpio();
     init_DS18B20();
+    ESP_ERROR_CHECK(proj_MQ7_init());
     print_my_info();
     ESP_LOGI(TAG, "[APP] Free memory: %d bytes", esp_get_free_heap_size());
     ESP_LOGI(TAG, "[APP] IDF version: %s", esp_get_idf_version());

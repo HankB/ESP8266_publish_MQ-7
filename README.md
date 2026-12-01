@@ -16,7 +16,8 @@ Configure an ESP8266 to read DS18B20 sensor(s) and publish treadings via MQTT. I
 
 ## Status
 
-* DS18B20 connected to D4 (`GPIO_NUM_2`), reading and reporting via MQTT:
+* 2026-12-01 DS18B20 connected to D4 (`GPIO_NUM_2`), reading and reporting via MQTT.
+* 2026-12-01 Added MX-7 driver and is now reporting to console.
 
 ```text
 $ mosquitto_sub -v -t HA/esp8266.MQ-7/lab/DS18B20 -h mqtt
@@ -40,5 +41,5 @@ I (669) wifi: Huh?
 ## Errata
 
 * Project structure is not standard due to my ignorance of Espressif's intended file structure. Instead of creating `.../components/<component>` I created the component file in the same directory as the `.../main/user_main.c` and headers in `.../main/include/`. I would gladly accept a PR to fix this.
-
 * The original project employed a DS18B20 sensor just to have something to report. Since those are cheap and temperatue si somewhat useful, that portion is retained.
+* I have prepended source and header file names with `my_` or `proj_` to avoid any confusion with Espressif's driver files.

@@ -160,10 +160,3 @@ void init_DS18B20(void)
 {
     xTaskCreate(ds18x20_publisher, "publisher", configMINIMAL_STACK_SIZE * 4, NULL, 5, NULL);
 }
-
-/*
-void app_main()
-{
-    xTaskCreate(ds18x20_test, "ds18x20_test", configMINIMAL_STACK_SIZE * 4, NULL, 5, NULL);
-}
-    */
