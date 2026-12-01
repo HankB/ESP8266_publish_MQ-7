@@ -1,74 +1,44 @@
-# ESP8266 RTOS DS18B20 publish
+# ESP8266 publish MQ-7
 
-Copied from <https://github.com/HankB/ESP8266_RTOS_Start> using it more or less as a template.
+Started from the template <https://github.com/HankB/ESP8266_RTOS_DS18B20_publish> and uses the MQ-7 driver developed in <https://github.com/HankB/ESP8266_MQ-7>. Inspiration for this approach is from [How to use a MQ-7 carbon monoxide detector module](https://www.youtube.com/watch?v=lX2YQBl-ggQ).
 
-FreeRTOS documentation at <https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/freertos.html>
+## MQ-7 Operation
+
+This setup uses the operation as described in <https://github.com/HankB/ESP8266_MQ-7>. The sensor requires a 5V heater pulse for 60s followed by a 90s pulse at 1.4V. This is accomplished by:
+
+1. Apply 5V to the board for 60s.
+2. PWM modulate the 5V supply to approximate 1.4V
+3. Repeat, capturing the measurement at the beginning of the next 5V segment.
 
 ## Purpose
 
-Configure an ESP8266 to read DS18B20 sensor(s) and publish treadings via MQTT.
+Configure an ESP8266 to read DS18B20 sensor(s) and publish treadings via MQTT. Incorporate the MQ-7 driver from <https://github.com/HankB/ESP8266_MQ-7> and report those values as well.
 
 ## Status
 
-Properly formatted payload published 1/minute (but more cleanup needed.)
+* DS18B20 connected to D4 (`GPIO_NUM_2`), reading and reporting via MQTT:
 
-*~~Note: This is tested with the sensor on D4 (AKA #2) and that is the same as the built in LED so that is presently commented out.~~
-
-DS18B20 DATA pin has been moved to D2 (#4) to eliminate conflict with the builtin LED.
-
-* 2025-10-31 getting back to this 6 months later. Code did not build. :-/ Fixed that and it publishes generic message evert 10s.
-* 2025-05-02 Working DS18B20
-* 2025-04-13 WiFi, MQTT, and NTP working.
-* 2025-03-26 Working on getting the starting point working, but first the README.
+```text
+$ mosquitto_sub -v -t HA/esp8266.MQ-7/lab/DS18B20 -h mqtt
+HA/esp8266.MQ-7/lab/DS18B20 {"heap":53676, "t":1796142889, "uptime":220, "temp":72.72, "device":"DS18B20"}
+```
 
 ## TODO
 
-* 2025-05-03 add DS18B20 ID to topic and payload.
-* 2025-05-03 better host name based on MAC.
-* ~~Get existing parts working.~~
-* ~~Add DS18B20 - using <https://github.com/UncleRus/esp-idf-lib>~~
+* Fix hostname. Presently `espressif`.
+* Identify and fix the message in the startup console:
+
+```text
+event_handler() base WIFI_EVENTsid, id 4
+I (669) wifi: Huh?
+```
 
 ## Build
 
-"Getting Started" guide at <https://docs.espressif.com/projects/esp8266-rtos-sdk/en/latest/get-started/index.html>
-
-Following instructions at <https://docs.espressif.com/projects/esp8266-rtos-sdk/en/latest/get-started/index.html#get-started-get-esp-idf>. i added ENV VARS and path in `~/.profile`.
-
-* Install the toolchain per <https://docs.espressif.com/projects/esp8266-rtos-sdk/en/latest/get-started/linux-setup.html> (on Debian Bookworm in my case.)
-* Get the ESP8266_RTOS_SDK <https://docs.espressif.com/projects/esp8266-rtos-sdk/en/latest/get-started/index.html#get-esp8266-rtos-sdk>. When it came to Python, I installed `python-is-python3` and created a virtual environment using `venv` in which to install the necessary modules.
-
-### esp-idf-lib setup
-
-*Following is a WIP* (Doing it manually to check out the library)
-
-```text
-cd .. # (from project folder)
-git clone https://github.com/UncleRus/esp-idf-lib.git
-cat << EOF >> Makefile
-EXTRA_COMPONENT_DIRS := /home/user/myprojects/esp/esp-idf-lib/components
-EXCLUDE_COMPONENTS := ads130e08 max7219 mcp23x17 led_strip max31865 ls7366r max31855
-EOF
-```
-
-and
-
-```text
-make defconfig # or "make menuconfig" to tweak things.
-make # to build
-make flash # to build & flash
-make monitor # to start monitor. Exit with "<ctrl>]"
-```
-
-### Build environment setup
-
-```text
-python -m venv /home/hbarta/espressif_venv
-cd /home/hbarta/espressif_venv
-. bin/activate
-python -m pip install -r $IDF_PATH/requirements.txt # Note: --user elided
-```
+[See notes on setup and build](./README-build.md)
 
 ## Errata
 
-* Build error in Debian Testing (AKA Trixie) complaining about missing ncurses library is fixed by the tweak listed in <https://github.com/espressif/esp-idf/issues/14809#issuecomment-2450694593>.
-* See also <https://github.com/HankB/ESP8266_Arduino_MQTT_NTP_DS18B20> for a variant of this project using the Arduino libraries and tool chain. The motivation for both variants is that an ESP32/Arduino variant <https://github.com/HankB/ESP32-Arduino-DS18B20_MQTT> runs for a few days and then stops. In addition I have several ESP8266s that I want to deploy using these sensors. I will test these for run time to see if either has the issue.
+* Project structure is not standard due to my ignorance of Espressif's intended file structure. Instead of creating `.../components/<component>` I created the component file in the same directory as the `.../main/user_main.c` and headers in `.../main/include/`. I would gladly accept a PR to fix this.
+
+* The original project employed a DS18B20 sensor just to have something to report. Since those are cheap and temperatue si somewhat useful, that portion is retained.
