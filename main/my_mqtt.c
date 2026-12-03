@@ -128,6 +128,7 @@ void mqtt_publish(const char* topic, const char* payload)
             topic = pub_topic;
         int msg_id = esp_mqtt_client_publish(client, topic, payload, 0, 0, 0);
         ESP_LOGI(TAG, "publish successful, msg_id=%d", msg_id);
+        ESP_LOGI(TAG, "topic_len=%d payload_len=%d, msg_id=%d", strlen(topic), strlen(payload), msg_id);
     }
     else
     {
