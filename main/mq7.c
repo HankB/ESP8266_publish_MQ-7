@@ -4,6 +4,10 @@
 #include "esp_log.h"
 #include "driver/adc.h"
 #include "driver/pwm.h"
+#include "esp_system.h"
+#include "my_main.h"
+#include "my_wifi.h"
+#include "my_mqtt.h"
 #include "mq7.h"
 
 static const char *TAG = "MQ7";
@@ -20,6 +24,11 @@ static const char *TAG = "MQ7";
 #define MQ7_ADC_SAMPLES        8U
 #define MQ7_RAW_ZERO_OFFSET    18.0f
 #define MQ7_MV_PER_COUNT       2.806f
+
+#define payload_len 100
+static char payload_buf[payload_len];
+#define topic_len   64
+static char topic_buf[topic_len];
 
 static esp_err_t mq7_apply_duty(uint32_t duty_us)
 {
@@ -62,6 +71,10 @@ static void mq7_take_measurement(void)
 
     ESP_LOGI(TAG, "Start of 60s solid phase -> avg_raw: %.2f | est: %d mV",
              avg_raw, mv);
+    snprintf(payload_buf, payload_len, "{\"heap\":%d, \"t\":%ld, \"uptime\":%ld, \"raw\":%.2f, \"est_mV\": %d, \"device\":\"MQ-7\"}",
+        esp_get_free_heap_size(), now, uptime, avg_raw, mv);
+    mqtt_publish(topic_buf, payload_buf);
+
 }
 
 static void mq7_cycle_task(void *pvParameters)
@@ -133,6 +146,9 @@ esp_err_t proj_MQ7_init(void)
         ESP_LOGE(TAG, "Failed to create mq7_cycle_task");
         return ESP_FAIL;
     }
+
+    // build topic using hostname
+    snprintf(topic_buf, topic_len, "HA/%s/lab/CO", get_my_hostname());    
 
     return ESP_OK;
 }

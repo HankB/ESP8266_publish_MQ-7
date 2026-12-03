@@ -16,6 +16,7 @@ Configure an ESP8266 to read DS18B20 sensor(s) and publish treadings via MQTT. I
 
 ## Status
 
+* 2026-12-01 Publish results to MQTT broker.
 * 2026-12-01 DS18B20 connected to D4 (`GPIO_NUM_2`), reading and reporting via MQTT.
 * 2026-12-01 Added MX-7 driver and is now reporting to console.
 
